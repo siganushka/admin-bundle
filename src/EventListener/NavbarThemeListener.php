@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Siganushka\AdminBundle\EventListener;
 
 use Siganushka\AdminBundle\Event\NavbarMenuEvent;
+use Siganushka\AdminBundle\Menu\Builder;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 
@@ -18,7 +19,7 @@ final class NavbarThemeListener
     public function __invoke(NavbarMenuEvent $event): void
     {
         $menu = $event->getMenu();
-        $menu->addChild('siganushka_admin.navbar.theme')
+        $menu->addChild(Builder::NAVBAR_THEME)
             ->setExtra('icon', 'sun-fill')
             ->setExtra('show_label', false)
             ->setAttribute('data-controller', 'siganushka-admin-theme')

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Siganushka\AdminBundle\EventListener;
 
 use Siganushka\AdminBundle\Event\NavbarMenuEvent;
+use Siganushka\AdminBundle\Menu\Builder;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Http\Logout\LogoutUrlGenerator;
@@ -26,17 +27,17 @@ final class NavbarUserListener
         }
 
         $menu = $event->getMenu()
-            ->addChild('siganushka_admin.navbar.user')
+            ->addChild(Builder::NAVBAR_USER)
             ->setExtra('translation_params', ['%identifier%' => $user->getUserIdentifier()])
         ;
 
         try {
             $logoutUrl = $this->urlGenerator->getLogoutPath();
-        } catch (\Throwable) {
+        } catch (\LogicException) {
             return;
         }
 
-        $menu->addChild('siganushka_admin.navbar.user.logout')
+        $menu->addChild(Builder::NAVBAR_USER_LOGOUT)
             ->setUri($logoutUrl)
             ->setLinkAttribute('class', 'text-danger')
             ->setExtra('icon', 'box-arrow-right')
