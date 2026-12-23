@@ -1,5 +1,10 @@
 # Admin Bundle
 
+[![Build Status](https://github.com/siganushka/admin-bundle/actions/workflows/ci.yaml/badge.svg)](https://github.com/siganushka/admin-bundle/actions/workflows/ci.yaml)
+[![Latest Stable Version](https://poser.pugx.org/siganushka/admin-bundle/v/stable)](https://packagist.org/packages/siganushka/admin-bundle)
+[![Latest Unstable Version](https://poser.pugx.org/siganushka/admin-bundle/v/unstable)](https://packagist.org/packages/siganushka/admin-bundle)
+[![License](https://poser.pugx.org/siganushka/admin-bundle/license)](https://packagist.org/packages/siganushka/admin-bundle)
+
 后台管理界面组件：Bootstrap 5 布局、可扩展的顶部与侧边栏菜单、明暗主题切换、侧边栏折叠以及系统信息面板。
 
 ### 安装
@@ -8,7 +13,7 @@
 $ composer require siganushka/admin-bundle
 ```
 
-菜单依赖 `knplabs/knp-menu-bundle`，模板依赖 `symfony/twig-bundle`，静态资源通过 `symfony/asset-mapper` 提供（未安装时不会注册资源路径，其余功能不受影响）。
+菜单依赖 `knplabs/knp-menu-bundle`，模板依赖 `symfony/twig-bundle`，静态资源通过 `symfony/asset-mapper` 提供（未安装时不会注册资源路径，其余功能不受影响）。导航栏的当前用户与退出登录菜单依赖 `symfony/security-bundle`（未安装时容器仍可正常编译，仅省略这两项菜单）。
 
 ### 配置
 

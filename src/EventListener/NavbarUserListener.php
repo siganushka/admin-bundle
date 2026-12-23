@@ -14,14 +14,14 @@ use Symfony\Component\Security\Http\Logout\LogoutUrlGenerator;
 final class NavbarUserListener
 {
     public function __construct(
-        private readonly TokenStorageInterface $tokenStorage,
-        private readonly LogoutUrlGenerator $urlGenerator)
+        private readonly ?TokenStorageInterface $tokenStorage = null,
+        private readonly ?LogoutUrlGenerator $urlGenerator = null)
     {
     }
 
     public function __invoke(NavbarMenuEvent $event): void
     {
-        $user = $this->tokenStorage->getToken()?->getUser();
+        $user = $this->tokenStorage?->getToken()?->getUser();
         if (!$user) {
             return;
         }
@@ -32,8 +32,12 @@ final class NavbarUserListener
         ;
 
         try {
-            $logoutUrl = $this->urlGenerator->getLogoutPath();
+            $logoutUrl = $this->urlGenerator?->getLogoutPath();
         } catch (\LogicException) {
+            return;
+        }
+
+        if (null === $logoutUrl) {
             return;
         }
 

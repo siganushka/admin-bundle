@@ -9,6 +9,7 @@ use Siganushka\AdminBundle\Menu\Builder;
 use Symfony\Component\AssetMapper\AssetMapperInterface;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Extension\Extension;
 use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
 use Symfony\Component\DependencyInjection\Loader\PhpFileLoader;
@@ -32,7 +33,8 @@ class SiganushkaAdminExtension extends Extension implements PrependExtensionInte
         $builder->addTag('knp_menu.menu_builder', ['method' => 'sidebar', 'alias' => 'sidebar']);
 
         $navbarUserListener = $container->findDefinition(NavbarUserListener::class);
-        $navbarUserListener->setArgument('$urlGenerator', new Reference('security.logout_url_generator'));
+        $navbarUserListener->setArgument('$tokenStorage', new Reference('security.token_storage', ContainerInterface::NULL_ON_INVALID_REFERENCE));
+        $navbarUserListener->setArgument('$urlGenerator', new Reference('security.logout_url_generator', ContainerInterface::NULL_ON_INVALID_REFERENCE));
     }
 
     public function prepend(ContainerBuilder $container): void

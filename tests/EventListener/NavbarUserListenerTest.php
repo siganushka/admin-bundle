@@ -52,6 +52,15 @@ class NavbarUserListenerTest extends TestCase
         static::assertNull($user->getChild(Builder::NAVBAR_USER_LOGOUT));
     }
 
+    public function testNoMenuItemWithoutTokenStorage(): void
+    {
+        $menu = (new MenuFactory())->createItem('navbar');
+
+        (new NavbarUserListener())(new NavbarMenuEvent($menu));
+
+        static::assertSame([], $menu->getChildren());
+    }
+
     private function listen(ItemInterface $menu, ?string $identifier, ?string $logoutPath): void
     {
         $tokenStorage = $this->createMock(TokenStorageInterface::class);
