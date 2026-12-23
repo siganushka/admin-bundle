@@ -12,6 +12,7 @@ use Doctrine\DBAL\Platforms\OraclePlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\DBAL\Platforms\SQLitePlatform;
 use Doctrine\DBAL\Platforms\SQLServerPlatform;
+use Siganushka\AdminBundle\Model\SymfonyRelease;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -20,7 +21,7 @@ use Symfony\Component\HttpKernel\KernelInterface;
 
 class DashboardController extends AbstractController
 {
-    public function system(Request $request, KernelInterface $kernel, ?Connection $connection): Response
+    public function system(Request $request, KernelInterface $kernel, ?Connection $connection = null): Response
     {
         $platform = \sprintf('%s %s %s', php_uname('s'), php_uname('n'), php_uname('m'));
         $server = $request->server->get('SERVER_SOFTWARE', 'n/a');
@@ -28,7 +29,7 @@ class DashboardController extends AbstractController
         $php = \sprintf('PHP %s', \PHP_VERSION);
         /* @phpstan-ignore-next-line */
         $symfony = \sprintf('Symfony %s%s', Kernel::VERSION, 4 === Kernel::MINOR_VERSION ? ' LTS' : '');
-        $symfonyState = $this->determineSymfonyState();
+        $symfonyState = SymfonyRelease::determineState();
         $symfonyUrl = \sprintf('https://symfony.com/releases/%d.%d', Kernel::MAJOR_VERSION, Kernel::MINOR_VERSION);
         $environment = $kernel->getEnvironment();
         $debug = $kernel->isDebug();
@@ -48,6 +49,21 @@ class DashboardController extends AbstractController
 
     private function getDatabaseInfo(?Connection $connection): string
     {
+        if (!$connection) {
+            return 'n/a';
+        }
+
+        try {
+            $platform = $connection->getDatabasePlatform();
+            $version = $connection->getServerVersion();
+        } catch (\Throwable) {
+            return 'n/a';
+        }
+
+        if ('' === $version) {
+            return 'n/a';
+        }
+
         $dbPlatformMapping = [
             MySQLPlatform::class => 'MySQL',
             MariaDBPlatform::class => 'MariaDB',
@@ -58,37 +74,12 @@ class DashboardController extends AbstractController
             DB2Platform::class => 'DB2',
         ];
 
-        $dbPlatform = null;
         foreach ($dbPlatformMapping as $class => $name) {
-            if ($connection?->getDatabasePlatform() instanceof $class) {
-                $dbPlatform = $name;
-                break;
+            if ($platform instanceof $class) {
+                return implode(' ', [$name, $version]);
             }
         }
 
-        try {
-            $dbPlatformVersion = $connection?->getServerVersion();
-        } catch (\Throwable) {
-            $dbPlatformVersion = null;
-        }
-
-        return $dbPlatform && $dbPlatformVersion ? implode(' ', [$dbPlatform, $dbPlatformVersion]) : 'n/a';
-    }
-
-    private function determineSymfonyState(): string
-    {
-        $now = new \DateTimeImmutable();
-        /* @phpstan-ignore method.nonObject */
-        $eom = \DateTimeImmutable::createFromFormat('d/m/Y', '01/'.Kernel::END_OF_MAINTENANCE)->modify('last day of this month');
-        /* @phpstan-ignore method.nonObject */
-        $eol = \DateTimeImmutable::createFromFormat('d/m/Y', '01/'.Kernel::END_OF_LIFE)->modify('last day of this month');
-
-        return match (true) {
-            $now > $eol => 'eol',
-            $now > $eom => 'eom',
-            /* @phpstan-ignore-next-line */
-            '' !== Kernel::EXTRA_VERSION => 'dev',
-            default => 'stable',
-        };
+        return 'n/a';
     }
 }
