@@ -20,9 +20,11 @@ class Configuration implements ConfigurationInterface
         $rootNode->children()
             ->scalarNode('theme_cookie')
                 ->defaultValue('siganushka_admin_theme')
+                ->cannotBeEmpty()
             ->end()
             ->scalarNode('collapse_cookie')
                 ->defaultValue('siganushka_admin_collapse')
+                ->cannotBeEmpty()
             ->end()
         ;
 
