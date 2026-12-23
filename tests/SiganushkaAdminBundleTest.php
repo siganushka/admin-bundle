@@ -12,15 +12,17 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 
 class SiganushkaAdminBundleTest extends TestCase
 {
-    public function testAll(): void
+    public function testBuildRegistersGlobalsVariablePass(): void
     {
         $container = new ContainerBuilder();
 
-        $bundle = new SiganushkaAdminBundle();
-        $bundle->build($container);
+        (new SiganushkaAdminBundle())->build($container);
 
-        $passes = $container->getCompilerPassConfig()->getBeforeOptimizationPasses();
-        $classNameOfPasses = array_map(static fn (CompilerPassInterface $compiler) => $compiler::class, $passes);
-        static::assertContains(GlobalsVariablePass::class, $classNameOfPasses);
+        $passes = array_map(
+            static fn (CompilerPassInterface $pass): string => $pass::class,
+            $container->getCompilerPassConfig()->getBeforeOptimizationPasses()
+        );
+
+        static::assertContains(GlobalsVariablePass::class, $passes);
     }
 }
