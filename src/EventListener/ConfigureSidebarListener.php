@@ -7,18 +7,18 @@ namespace Siganushka\AdminBundle\EventListener;
 use Knp\Menu\ItemInterface;
 use Knp\Menu\Matcher\MatcherInterface;
 use Siganushka\AdminBundle\Event\SidebarMenuEvent;
-use Siganushka\AdminBundle\Menu\MenuPropertyAccessor;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 
 use function Symfony\Component\String\u;
 
+/**
+ * Must run after application listeners, so that styles are applied to the final menu structure.
+ */
 #[AsEventListener(priority: -128)]
 final class ConfigureSidebarListener
 {
-    public function __construct(
-        private readonly MatcherInterface $matcher,
-        private readonly MenuPropertyAccessor $accessor,
-    ) {
+    public function __construct(private readonly MatcherInterface $matcher)
+    {
     }
 
     public function __invoke(SidebarMenuEvent $event): void
@@ -33,14 +33,16 @@ final class ConfigureSidebarListener
                 ? ['collapse', 'show']
                 : ['collapse'];
 
+            $class = implode(' ', $classes);
+            $currentClass = $menu->getChildrenAttribute('class');
+
             $menu
                 ->setUri('#'.$identifier = $this->getAncestorsIdentifier($menu))
                 ->setLinkAttribute('data-bs-toggle', 'collapse')
                 ->setLinkAttribute('aria-expanded', \in_array('show', $classes) ? 'true' : 'false')
                 ->setChildrenAttribute('id', $identifier)
+                ->setChildrenAttribute('class', \is_string($currentClass) ? trim($class.' '.$currentClass) : $class)
             ;
-
-            $this->accessor->setValue($menu, 'childrenAttributes[class]', implode(' ', $classes));
 
             $parentIdentifier = $menu->getParent()?->getChildrenAttribute('id');
             if ($parentIdentifier) {
@@ -48,7 +50,9 @@ final class ConfigureSidebarListener
             }
         }
 
-        array_map(fn (ItemInterface $child) => $this->configure($child), iterator_to_array($menu));
+        foreach ($menu as $child) {
+            $this->configure($child);
+        }
     }
 
     private function getAncestorsIdentifier(ItemInterface $menu): string
@@ -56,7 +60,10 @@ final class ConfigureSidebarListener
         $ancestors = [];
 
         do {
-            array_unshift($ancestors, u($menu->getName())->kebab());
+            $part = u($menu->getName())->kebab()->replaceMatches('/[^a-z0-9]+/', '-')->trim('-')->toString();
+            if ('' !== $part) {
+                array_unshift($ancestors, $part);
+            }
         } while ($menu = $menu->getParent());
 
         return implode('-', $ancestors);

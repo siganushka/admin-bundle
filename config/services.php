@@ -17,9 +17,8 @@ return static function (ContainerConfigurator $container): void {
     $services->load($ref->getNamespaceName().'\\', '../src/')
         ->exclude([
             '../src/DependencyInjection/',
-            '../src/Entity/',
             '../src/Event/',
-            '../src/Exception/',
+            '../src/Model/',
             '../src/SiganushkaAdminBundle.php',
         ]);
 };
