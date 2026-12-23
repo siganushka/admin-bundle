@@ -103,7 +103,7 @@ body.collapsed > main > .navbar .navbar-toggler .bi::before {
   }
 
   body.collapsed > main {
-    padding-left: 54px;
+    padding-left: 56px;
   }
 
   body.collapsed > aside:not(:hover) .navbar,

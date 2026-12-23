@@ -1,22 +1,15 @@
 import { Controller } from '@hotwired/stimulus';
-import { Collapse } from 'bootstrap';
 import Cookies from 'js-cookie';
 
-/* stimulusFetch: 'lazy' */
 export default class extends Controller {
   static values = {
     cookie: String
   }
 
-  connect() {
-    // const collapses = this.element.querySelectorAll('.collapse')
-    // collapses.forEach(item => Collapse.getOrCreateInstance(item).toggle())
-  }
-
   toggle () {
     const { cookieValue } = this
     document.body.classList.toggle('collapsed')
-      ? Cookies.set(cookieValue, 1)
+      ? Cookies.set(cookieValue, 1, { expires: 365, sameSite: 'lax' })
       : Cookies.remove(cookieValue)
   }
 }
