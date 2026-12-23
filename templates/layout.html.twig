@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html data-bs-theme="{{ app.request.cookies.get(siganushka_admin_theme_cookie) ?? 'auto' }}">
+<html data-bs-theme="{{ app.request.cookies.get(siganushka_admin_theme_cookie) ?? 'light' }}">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,7 +24,7 @@
         </div>
       </nav>
 
-      <div class="offcanvas-md offcanvas-start flex-grow-1 overflow-y-auto" tabindex="-1" aria-labelledby="sidebarMenuLabel">
+      <div id="sidebarMenu" class="offcanvas-md offcanvas-start flex-grow-1 overflow-y-auto" tabindex="-1" aria-label="Sidebar">
         <div class="offcanvas-body d-md-flex flex-column p-2">
           {% block sidebar %}
             {{ knp_menu_render('sidebar', {depth: 3}) }}
@@ -36,7 +36,7 @@
     <main class="d-flex flex-column flex-grow-1 overflow-hidden bg-body-secondary">
       <nav class="navbar navbar-expand-md shadow-sm bg-body">
         <div class="container-fluid">
-          <button class="navbar-toggler d-md-none px-2" type="button" data-bs-toggle="offcanvas" data-bs-target="aside .offcanvas-md" aria-controls="sidebarMenu" aria-expanded="false" aria-label="Toggle Sidebar">
+          <button class="navbar-toggler d-md-none px-2" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu" aria-controls="sidebarMenu" aria-expanded="false" aria-label="Toggle Sidebar">
             <span class="navbar-toggler-icon"></span>
             <span class="d-none">Navbar Toggler</span>
           </button>
